@@ -1,0 +1,39 @@
+import jwt from "jsonwebtoken";
+import { SETTINGS } from "../../core/settings/settings";
+import { AccessPayload, RefreshPayload } from "../domain/jwt-payloads";
+
+export const jwtService = {
+    async createAccessToken(userId: string): Promise<string> {
+        const payload: AccessPayload = { userId };
+        return jwt.sign(payload, SETTINGS.AC_SECRET, { expiresIn: SETTINGS.AC_TIME });
+    },
+
+    async createRefreshToken(userId: string, deviceId: string): Promise<string> {
+        const payload: RefreshPayload = { userId, deviceId };
+        return jwt.sign(payload, SETTINGS.RT_SECRET, { expiresIn: SETTINGS.RT_TIME });
+    },
+
+    async decodeToken(token: string): Promise<unknown> {
+        try {
+            return jwt.decode(token);
+        } catch {
+            return null;
+        }
+    },
+
+    async verifyAccessToken(token: string): Promise<AccessPayload | null> {
+        try {
+            return jwt.verify(token, SETTINGS.AC_SECRET) as AccessPayload;
+        } catch {
+            return null;
+        }
+    },
+
+    async verifyRefreshToken(token: string): Promise<RefreshPayload | null> {
+        try {
+            return jwt.verify(token, SETTINGS.RT_SECRET) as RefreshPayload;
+        } catch {
+            return null;
+        }
+    },
+};
